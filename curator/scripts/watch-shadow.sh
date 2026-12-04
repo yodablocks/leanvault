@@ -40,7 +40,10 @@ for wf in shadow.yml shadow-health.yml; do
   [[ $state == active ]] || fail "$wf is $state, not active: re-enable it in the Actions tab"
 done
 
-"$GIT" -C "$CURATOR" fetch -q origin shadow-log 2>/dev/null || fail "cannot fetch the shadow-log branch"
+# Over HTTPS, not the clone's SSH remote: under launchd the SSH key is not always
+# reachable, and the fetch failed on 7 mornings between 2026-10-31 and 2026-12-04. The repository is
+# public, so no credentials are needed.
+"$GIT" -C "$CURATOR" fetch -q "https://github.com/$REPO.git" "+shadow-log:refs/remotes/origin/shadow-log" 2>/dev/null || fail "cannot fetch the shadow-log branch"
 dir=$(mktemp -d)
 for f in snapshots judgments proposals; do
   "$GIT" -C "$CURATOR" show "origin/shadow-log:$f.jsonl" > "$dir/$f.jsonl" 2>/dev/null || fail "shadow-log has no $f.jsonl"
